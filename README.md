@@ -27,6 +27,10 @@ T3 Code runs the coding agents on your machine and gives them one fast interface
 
 Use your existing agent subscription or API key. T3 Code is free and open source.
 
+## Added in this fork
+
+- [Thread labels](./docs/user/thread-labels.md): colored labels under thread titles in the sidebar. Desktop and web only; the mobile apps do not show them.
+
 ## Install
 
 ### Desktop app
