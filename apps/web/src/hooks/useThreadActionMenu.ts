@@ -31,6 +31,7 @@ import {
   type ThreadActionMenuId,
   type ThreadActionMenuState,
 } from "../components/threadActionMenu.logic";
+import { readThreadLabelMenu, useThreadLabelActions } from "../state/threadLabels";
 import { titleRegenerationToast } from "../components/threadTitleRegenerationToast";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { copyThreadReference } from "../lib/copyThreadReference";
@@ -128,6 +129,7 @@ export function useThreadActionMenu(input: {
     turnThreadIntoProject,
   } = useThreadActions();
   const setThreadGroups = useSetThreadGroups();
+  const { toggleThreadLabel } = useThreadLabelActions();
   const regenerateThreadTitle = useOrchestrationCommand(threadEnvironment.regenerateTitle, {
     reportFailure: false,
   });
@@ -189,6 +191,7 @@ export function useThreadActionMenu(input: {
         isPoppedOut: wasPoppedOut,
         canRename: onStartRename !== undefined,
         ...(groups ? { grouped: !!thread.group, groups } : {}),
+        labels: readThreadLabelMenu(thread),
         branch: thread.branch ?? null,
         isPinned: thread.pinnedAt != null,
         isSettled: supports.settlement && thread.settledOverride === "settled",
@@ -248,6 +251,12 @@ export function useThreadActionMenu(input: {
         // Read again: a group can be renamed or removed while the menu is open.
         const group = joinableGroups([thread])?.find((g) => g.id === action.slice("group:".length));
         if (group) void setThreadGroups([{ thread, group }]);
+        return;
+      }
+      if (action.startsWith("label:")) {
+        // Read again: the thread may have been relabelled while the menu was open.
+        const current = readThreadShell(threadRef);
+        if (current) void toggleThreadLabel(current, action.slice("label:".length));
         return;
       }
       const reportFailure = async (

@@ -61,6 +61,7 @@ import {
   setThreadInteractionMode,
   setThreadRuntimeMode,
   setThreadGroup,
+  setThreadTag,
   setThreadToolOverrides,
   pinThread,
   reorderPinnedThread,
@@ -352,6 +353,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     linkIssue: threadCommand("link-issue", linkThreadIssue),
     unlinkIssue: threadCommand("unlink-issue", unlinkThreadIssue),
     setGroup: threadCommand("set-group", setThreadGroup),
+    setTag: threadCommand("set-tag", setThreadTag),
     setRuntimeMode: threadCommand("set-runtime-mode", setThreadRuntimeMode),
     setInteractionMode: threadCommand("set-interaction-mode", setThreadInteractionMode),
     setToolOverrides: threadCommand("set-tool-overrides", setThreadToolOverrides),
@@ -570,6 +572,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     ),
     markUnread: early(commands.markUnread, () => ThreadShellUpdates.markUnread),
     setGroup: early(commands.setGroup, ThreadShellUpdates.setGroup),
+    setTag: early(commands.setTag, ThreadShellUpdates.setTag),
     archive: early(commands.archive, () => ThreadShellUpdates.archive),
     delete: early(commands.delete, ThreadShellUpdates.remove),
   };

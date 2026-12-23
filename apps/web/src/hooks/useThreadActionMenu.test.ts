@@ -91,6 +91,10 @@ vi.mock("../state/use-atom-command", () => ({
     return AsyncResult.success(undefined);
   },
 }));
+vi.mock("../state/threadLabels", () => ({
+  readThreadLabelMenu: () => [],
+  useThreadLabelActions: () => ({ toggleThreadLabel: vi.fn() }),
+}));
 vi.mock("../localApi", () => ({
   readLocalApi: () => ({
     contextMenu: { show: state.show, close: () => {} },

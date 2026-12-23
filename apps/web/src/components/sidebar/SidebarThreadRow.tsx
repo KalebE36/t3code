@@ -93,6 +93,8 @@ import { parseTimestampDate } from "../../timestampFormat";
 import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
+import { useVisibleThreadLabels } from "~/state/threadLabels";
+import { ThreadLabelLine } from "./ThreadLabelChips";
 import { textDirection } from "~/textDirection";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import {
@@ -1104,6 +1106,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     };
   };
   const isRegeneratingTitle = thread.titleRegeneration != null;
+  const labels = useVisibleThreadLabels(thread.environmentId, thread.source.tags);
+  const hasLabels = labels.length > 0;
   const localLastVisitedAt = useUiStateStore((state) => state.threadLastVisitedAtById[threadKey]);
   const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt);
   const isSelected = useThreadSelectionStore((state) => state.selectedThreadKeys.has(threadKey));
@@ -1934,12 +1938,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // A growing title is hinted at one line: a card that has not painted yet can be one line short.
   // Summed in px at the 16px default, then set in rem so the card grows with the interface font
   // size like its contents do.
-  const cardHeight = `${sidebarCardHeightRem({
-    middleFolds,
-    bottomFolds,
-    titleLine,
-    reservesWrappedTitle: titleWraps && !titleGrows,
-  })}rem`;
+  const cardHeight = `${
+    sidebarCardHeightRem({
+      middleFolds,
+      bottomFolds,
+      titleLine,
+      reservesWrappedTitle: titleWraps && !titleGrows,
+    }) + (hasLabels ? 1.25 : 0)
+  }rem`;
   const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
 
   if (variant !== "card") {
@@ -1949,6 +1955,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     // content-visibility clips a box's contents to that box, and an outline row's connector crosses
     // the 1px gap above the row. So an outline row skips its surface, not the whole item. The hint
     // sizes the content box, so the surface's hint leaves out its own block padding.
+    // Labels sit under the title, so a one-line row stacks too.
+    const stacked = multiline || hasLabels;
     const skipOffscreenClassName = cn(
       "[content-visibility:auto]",
       metaLine !== null && multiline
@@ -1958,6 +1966,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         : outline
           ? "[contain-intrinsic-size:auto_--spacing(6)]"
           : "[contain-intrinsic-size:auto_--spacing(9)]",
+      // Set last, so it replaces the height above.
+      hasLabels &&
+        (metaLine !== null && multiline
+          ? outline
+            ? "[contain-intrinsic-size:auto_--spacing(15.5)]"
+            : "[contain-intrinsic-size:auto_--spacing(18.5)]"
+          : outline
+            ? "[contain-intrinsic-size:auto_--spacing(11)]"
+            : "[contain-intrinsic-size:auto_--spacing(14)]"),
     );
     // Outline rows show no time, so the hover controls take their own room instead of covering
     // the traits at the end of the line.
@@ -2024,7 +2041,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               className={cn(
                 rowSurfaceClassName,
                 outline && skipOffscreenClassName,
-                multiline
+                stacked
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
                 // Lines titles up with the folder name, past its chevron and icon.
@@ -2043,7 +2060,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           }
         >
           {/* `contents` keeps one-line rows a single flex row. */}
-          <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
+          <div className={stacked ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
             {inFolder || !shows("projectIcon") ? null : (
               <span
                 className={cn(
@@ -2224,6 +2241,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {props.sweepAction !== null ? dragDestination : null}
           </div>
+          {hasLabels ? <ThreadLabelLine labels={labels} className="mt-1" /> : null}
           {multiline ? metaLine : null}
         </ThreadHoverCardTrigger>
       </li>
@@ -2401,6 +2419,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {props.sweepAction !== null ? dragDestination : null}
           </div>
+          {hasLabels && titleLine === "top" ? (
+            <ThreadLabelLine labels={labels} className="mt-1" />
+          ) : null}
           {middleFolds ? null : (
             <div
               className={cn(
@@ -2416,7 +2437,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               {titleLineItems}
             </div>
           )}
+          {/* The label line goes under whichever line holds the title. */}
+          {hasLabels && titleLine === "middle" ? (
+            <ThreadLabelLine labels={labels} className="mt-1" />
+          ) : null}
           {metaLine}
+          {hasLabels && titleLine === "bottom" ? (
+            <ThreadLabelLine labels={labels} className="mt-1" />
+          ) : null}
         </div>
       </ThreadHoverCardTrigger>
     </li>
@@ -2466,6 +2494,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
     isActive: props.isRouteActive,
   });
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
+  const labels = useVisibleThreadLabels(thread.environmentId, thread.source.tags);
   // Results only drag out as chat context; the row keeps its own listbox attributes.
   const { listeners: dragListeners, setNodeRef: setDragNodeRef } = useDraggable({
     id: scopedThreadKey(threadRef),
@@ -2644,6 +2673,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
               <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
             </span>
           </span>
+          {labels.length > 0 ? <ThreadLabelLine labels={labels} className="mt-0.5" /> : null}
           {props.searchMatch ? (
             <ThreadSearchMatchExcerpt
               match={{

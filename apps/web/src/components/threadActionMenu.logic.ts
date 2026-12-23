@@ -23,6 +23,7 @@ export type ThreadActionMenuId =
   | `snooze:${string}`
   | "unsnooze"
   | GroupMenuId
+  | LabelMenuId
   | "rename"
   | "regenerate-title"
   | "mark-unread"
@@ -40,6 +41,8 @@ export type ThreadActionMenuId =
   | "delete";
 
 /** `group` opens the dialog. `group:<id>` joins that group. `groups` is the submenu itself. */
+export type LabelMenuId = "labels" | `label:${string}`;
+
 export type GroupMenuId = "groups" | "group" | `group:${string}` | "ungroup";
 
 export type DraftActionMenuId =
@@ -116,6 +119,8 @@ export interface ThreadActionMenuState {
   readonly grouped?: boolean;
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
+  /** Defined labels, checked where the thread has one. Empty or absent hides the submenu. */
+  readonly labels?: ReadonlyArray<{ readonly name: string; readonly checked: boolean }>;
   readonly branch: string | null;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
@@ -252,6 +257,25 @@ export function buildGroupMenuItems(
           },
         ]
       : []),
+  ];
+}
+
+function buildLabelMenuItems(
+  labels: ThreadActionMenuState["labels"],
+  resolve: MessageResolver,
+): ReadonlyArray<ContextMenuItem<LabelMenuId>> {
+  if (!labels?.length) return [];
+  return [
+    {
+      id: "labels",
+      label: resolve(msg("Labels")),
+      icon: "tag",
+      children: labels.map(({ name, checked }) => ({
+        id: `label:${name}` as const,
+        label: name,
+        checked,
+      })),
+    },
   ];
 }
 
@@ -480,6 +504,7 @@ export function buildSidebarThreadMenuItems(
         label: resolve(msg("Rename…")),
         disabled: state.canRename === false,
       },
+      ...buildLabelMenuItems(state.labels, resolve).map(({ icon: _icon, ...item }) => item),
       ...(state.supports.titleRegeneration
         ? [
             {
@@ -612,6 +637,7 @@ export function buildThreadActionMenuItems(
     ...(state.grouped !== undefined
       ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
       : []),
+    ...buildLabelMenuItems(state.labels, resolve),
     {
       id: "rename",
       label: resolve(msg("Rename thread")),
