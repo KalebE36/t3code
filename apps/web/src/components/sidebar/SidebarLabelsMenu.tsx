@@ -9,7 +9,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
-import { THREAD_LABEL_CLASS_NAMES, ThreadLabelChip } from "./ThreadLabelChips";
+import { THREAD_LABEL_SWATCH_CLASS_NAMES, ThreadLabelChip } from "./ThreadLabelChips";
 
 export function SidebarLabelsMenu() {
   const gt = useGT();
@@ -75,8 +75,8 @@ export function SidebarLabelsMenu() {
                   aria-pressed={option === color}
                   onClick={() => setColor(option)}
                   className={cn(
-                    "grid size-5 cursor-pointer place-items-center rounded-full ring-1 ring-current/30 ring-inset focus-visible:outline-2 focus-visible:outline-ring",
-                    THREAD_LABEL_CLASS_NAMES[option],
+                    "grid size-5 cursor-pointer place-items-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-ring",
+                    THREAD_LABEL_SWATCH_CLASS_NAMES[option],
                   )}
                 >
                   {option === color ? <CheckIcon className="size-3" aria-hidden /> : null}
