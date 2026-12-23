@@ -633,6 +633,11 @@ type SortableThreadRowBag = Pick<
 export const draftSurfaceClassName = "bg-warning/4 hover:bg-warning/8";
 export const draftPenClassName = "size-3 shrink-0 text-warning-foreground";
 
+// Padding, not margin, so the next line's margin cannot collapse into it and change the height.
+const LABEL_LINE_CLASS_NAME = "pt-1.5 pb-1";
+/** The label line's 16px chips plus that padding. */
+const LABEL_LINE_HEIGHT_REM = 1.625;
+
 /** A card's height in rem, from the lines it shows; summed in px at the 16px default. */
 export function sidebarCardHeightRem(input: {
   middleFolds: boolean;
@@ -1944,7 +1949,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       bottomFolds,
       titleLine,
       reservesWrappedTitle: titleWraps && !titleGrows,
-    }) + (hasLabels ? 1.25 : 0)
+    }) + (hasLabels ? LABEL_LINE_HEIGHT_REM : 0)
   }rem`;
   const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
 
@@ -1970,11 +1975,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       hasLabels &&
         (metaLine !== null && multiline
           ? outline
-            ? "[contain-intrinsic-size:auto_--spacing(15.5)]"
-            : "[contain-intrinsic-size:auto_--spacing(18.5)]"
+            ? "[contain-intrinsic-size:auto_--spacing(17)]"
+            : "[contain-intrinsic-size:auto_--spacing(20)]"
           : outline
-            ? "[contain-intrinsic-size:auto_--spacing(11)]"
-            : "[contain-intrinsic-size:auto_--spacing(14)]"),
+            ? "[contain-intrinsic-size:auto_--spacing(12.5)]"
+            : "[contain-intrinsic-size:auto_--spacing(15.5)]"),
     );
     // Outline rows show no time, so the hover controls take their own room instead of covering
     // the traits at the end of the line.
@@ -2241,7 +2246,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {props.sweepAction !== null ? dragDestination : null}
           </div>
-          {hasLabels ? <ThreadLabelLine labels={labels} className="mt-1" /> : null}
+          {hasLabels ? <ThreadLabelLine labels={labels} className={LABEL_LINE_CLASS_NAME} /> : null}
           {multiline ? metaLine : null}
         </ThreadHoverCardTrigger>
       </li>
@@ -2420,7 +2425,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {props.sweepAction !== null ? dragDestination : null}
           </div>
           {hasLabels && titleLine === "top" ? (
-            <ThreadLabelLine labels={labels} className="mt-1" />
+            <ThreadLabelLine labels={labels} className={LABEL_LINE_CLASS_NAME} />
           ) : null}
           {middleFolds ? null : (
             <div
@@ -2439,11 +2444,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           )}
           {/* The label line goes under whichever line holds the title. */}
           {hasLabels && titleLine === "middle" ? (
-            <ThreadLabelLine labels={labels} className="mt-1" />
+            <ThreadLabelLine labels={labels} className={LABEL_LINE_CLASS_NAME} />
           ) : null}
           {metaLine}
           {hasLabels && titleLine === "bottom" ? (
-            <ThreadLabelLine labels={labels} className="mt-1" />
+            <ThreadLabelLine labels={labels} className={LABEL_LINE_CLASS_NAME} />
           ) : null}
         </div>
       </ThreadHoverCardTrigger>

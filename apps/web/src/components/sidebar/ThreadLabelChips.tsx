@@ -50,7 +50,7 @@ export function ThreadLabelLine({
   className?: string;
 }) {
   return (
-    <span className={cn("flex h-4 min-w-0 gap-1 overflow-hidden", className)}>
+    <span className={cn("box-content flex h-4 min-w-0 gap-1.5 overflow-hidden", className)}>
       {labels.map((label) => (
         <ThreadLabelChip key={label.name} label={label} />
       ))}

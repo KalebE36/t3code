@@ -36,28 +36,6 @@ export function SidebarLabelsMenu() {
       </PopoverTrigger>
       <PopoverPopup align="start" width="sm" padding="compact">
         <div className="flex flex-col gap-2">
-          {labels.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              <T>No labels yet. Create one, then right-click a thread to apply it.</T>
-            </p>
-          ) : (
-            <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-              {labels.map((label) => (
-                <li key={label.name} className="flex min-w-0 items-center justify-between gap-2">
-                  <ThreadLabelChip label={label} />
-                  <Button
-                    type="button"
-                    size="icon-micro"
-                    variant="ghost-muted"
-                    aria-label={gt`Delete label ${{ name: label.name }}`}
-                    onClick={() => void deleteLabel(label.name)}
-                  >
-                    <XIcon />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
           <form className="flex flex-col gap-2" onSubmit={(event) => void submit(event)}>
             <Input
               value={name}
@@ -92,6 +70,28 @@ export function SidebarLabelsMenu() {
               <T>Create label</T>
             </Button>
           </form>
+          {labels.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              <T>No labels yet. Create one, then right-click a thread to apply it.</T>
+            </p>
+          ) : (
+            <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto border-t pt-2">
+              {labels.map((label) => (
+                <li key={label.name} className="flex min-w-0 items-center justify-between gap-2">
+                  <ThreadLabelChip label={label} />
+                  <Button
+                    type="button"
+                    size="icon-micro"
+                    variant="ghost-muted"
+                    aria-label={gt`Delete label ${{ name: label.name }}`}
+                    onClick={() => void deleteLabel(label.name)}
+                  >
+                    <XIcon />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </PopoverPopup>
     </Popover>
