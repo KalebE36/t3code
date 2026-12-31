@@ -120,7 +120,11 @@ export interface ThreadActionMenuState {
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
   /** Defined labels, checked where the thread has one. Empty or absent hides the submenu. */
-  readonly labels?: ReadonlyArray<{ readonly name: string; readonly checked: boolean }>;
+  readonly labels?: ReadonlyArray<{
+    readonly name: string;
+    readonly checked: boolean;
+    readonly iconImage?: string;
+  }>;
   readonly branch: string | null;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
@@ -270,10 +274,10 @@ function buildLabelMenuItems(
       id: "labels",
       label: resolve(msg("Labels")),
       icon: "tag",
-      children: labels.map(({ name, checked }) => ({
+      children: labels.map(({ name, ...label }) => ({
         id: `label:${name}` as const,
         label: name,
-        checked,
+        ...label,
       })),
     },
   ];

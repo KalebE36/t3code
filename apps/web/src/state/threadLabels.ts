@@ -10,7 +10,7 @@ import {
   withThreadLabel,
 } from "@t3tools/client-runtime/threadLabels";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { ThreadLabel } from "@t3tools/contracts/threadLabels";
+import type { ThreadLabel, ThreadLabelColor } from "@t3tools/contracts/threadLabels";
 import { useGT } from "gt-react";
 import { Atom } from "effect/reactivity";
 
@@ -50,12 +50,47 @@ interface LabelledThread {
   readonly source: { readonly tags?: ReadonlyArray<string> | undefined };
 }
 
+// Native menus take only PNGs, so the dots cannot use the Tailwind classes. These are their 500s.
+const SWATCH_HEX: Record<ThreadLabelColor, string> = {
+  red: "#fb2c36",
+  orange: "#ff6900",
+  amber: "#fe9a00",
+  green: "#00c950",
+  teal: "#00bba7",
+  blue: "#2b7fff",
+  purple: "#ad46ff",
+  pink: "#f6339a",
+  gray: "#71717b",
+};
+const swatchImages = new Map<ThreadLabelColor, string>();
+
+/** A 32px dot, which menus show at 16px. */
+function swatchImage(color: ThreadLabelColor) {
+  const cached = swatchImages.get(color);
+  if (cached !== undefined) return cached;
+  if (typeof document === "undefined") return undefined;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 32;
+  const context = canvas.getContext("2d");
+  if (!context) return undefined;
+  context.fillStyle = SWATCH_HEX[color];
+  context.arc(16, 16, 10, 0, Math.PI * 2);
+  context.fill();
+  const image = canvas.toDataURL("image/png");
+  swatchImages.set(color, image);
+  return image;
+}
+
 /** The entries of a thread's Labels menu. */
 export function readThreadLabelMenu(thread: LabelledThread) {
-  return appAtomRegistry.get(allThreadLabelsAtom).map(({ name }) => ({
-    name,
-    checked: thread.source.tags?.includes(name) === true,
-  }));
+  return appAtomRegistry.get(allThreadLabelsAtom).map(({ name, color }) => {
+    const iconImage = swatchImage(color);
+    return {
+      name,
+      checked: thread.source.tags?.includes(name) === true,
+      ...(iconImage === undefined ? {} : { iconImage }),
+    };
+  });
 }
 
 export function useThreadLabelActions() {

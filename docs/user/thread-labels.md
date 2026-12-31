@@ -11,7 +11,7 @@ Labels are small colored boxes under a thread's title in the sidebar, for markin
 
 ## Label a thread
 
-Right-click a thread, open **Labels**, and pick one. A thread can have several. Pick it again to take it off. The same menu is in the open thread's header menu.
+Right-click a thread, open **Labels**, and pick one. Each shows its color. A thread can have several. Pick it again to take it off. The same menu is in the open thread's header menu.
 
 Labels that do not fit on the row's one line are cut off.
 
