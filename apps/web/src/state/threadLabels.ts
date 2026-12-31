@@ -12,7 +12,7 @@ import {
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadLabel, ThreadLabelColor } from "@t3tools/contracts/threadLabels";
 import { useGT } from "gt-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { toastManager } from "../components/ui/toast";
 import { useAtomCommand } from "./use-atom-command";

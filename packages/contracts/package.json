@@ -85,6 +85,7 @@
     "./threadPullRequest": "./src/threadPullRequest.ts",
     "./threadSearch": "./src/threadSearch.ts",
     "./threadLabels": "./src/threadLabels.ts",
+    "./threadTags": "./src/threadTags.ts",
     "./threadTitle": "./src/threadTitle.ts",
     "./usage": "./src/usage.ts",
     "./usageLimitSourceId": "./src/usageLimitSourceId.ts",
